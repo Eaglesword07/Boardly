@@ -41,4 +41,16 @@ export const api = {
   createBoard: (title) =>
     request("/api/boards", { method: "POST", body: { title } }),
   getBoard: (id) => request(`/api/boards/${id}`),
+
+  createList: (boardId, title) =>
+    request(`/api/boards/${boardId}/lists`, { method: "POST", body: { title } }),
+  updateList: (id, title) =>
+    request(`/api/lists/${id}`, { method: "PATCH", body: { title } }),
+  deleteList: (id) => request(`/api/lists/${id}`, { method: "DELETE" }),
+
+  createCard: (listId, title) =>
+    request(`/api/lists/${listId}/cards`, { method: "POST", body: { title } }),
+  updateCard: (id, changes) =>
+    request(`/api/cards/${id}`, { method: "PATCH", body: changes }),
+  deleteCard: (id) => request(`/api/cards/${id}`, { method: "DELETE" }),
 };
