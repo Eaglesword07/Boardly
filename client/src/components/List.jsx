@@ -1,15 +1,37 @@
 import Card from "./Card.jsx";
+import EditableText from "./EditableText.jsx";
+import AddForm from "./AddForm.jsx";
 
-function List({ title, cards }) {
+function List({ list, actions }) {
   return (
     <section className="list">
-      <h2 className="list-title">
-        {title} <span className="count">{cards.length}</span>
-      </h2>
-      {cards.length === 0 && <p className="empty">No cards yet</p>}
-      {cards.map((card) => (
-        <Card key={card.id} title={card.title} />
+      <div className="list-header">
+        <EditableText
+          className="list-title"
+          value={list.title}
+          onSave={(title) => actions.renameList(list.id, title)}
+        />
+        <span className="count">{list.cards.length}</span>
+        <button
+          className="icon-btn"
+          aria-label={`Delete list ${list.title}`}
+          onClick={() => actions.deleteList(list.id)}
+        >
+          &times;
+        </button>
+      </div>
+
+      {list.cards.length === 0 && <p className="empty">No cards yet</p>}
+
+      {list.cards.map((card) => (
+        <Card key={card.id} card={card} actions={actions} />
       ))}
+
+      <AddForm
+        placeholder="Add a card"
+        buttonLabel="Add"
+        onAdd={(title) => actions.addCard(list.id, title)}
+      />
     </section>
   );
 }

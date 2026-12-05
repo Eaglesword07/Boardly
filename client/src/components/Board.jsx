@@ -1,13 +1,17 @@
 import List from "./List.jsx";
+import AddForm from "./AddForm.jsx";
 
-function Board({ board }) {
+function Board({ board, actions }) {
   return (
     <main className="board-page">
       <h1>{board.title}</h1>
       <div className="lists">
         {board.lists.map((list) => (
-          <List key={list.id} title={list.title} cards={list.cards} />
+          <List key={list.id} list={list} actions={actions} />
         ))}
+        <div className="list new-list">
+          <AddForm placeholder="Add a list" buttonLabel="Add list" onAdd={actions.addList} />
+        </div>
       </div>
     </main>
   );
