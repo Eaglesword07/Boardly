@@ -35,3 +35,8 @@ CREATE TABLE IF NOT EXISTS cards (
 );
 
 CREATE INDEX IF NOT EXISTS cards_list_id_idx ON cards (list_id);
+
+ALTER TABLE cards ADD COLUMN IF NOT EXISTS due_date DATE;
+
+ALTER TABLE cards ADD COLUMN IF NOT EXISTS priority TEXT NOT NULL DEFAULT 'medium'
+  CHECK (priority IN ('low', 'medium', 'high', 'urgent'));
