@@ -1,6 +1,6 @@
 import * as cardsDb from "../db/cards.js";
 import * as listsDb from "../db/lists.js";
-import { isValidTitle, parseId } from "../utils/validate.js";
+import { isValidTitle, isValidDate, parseId, PRIORITIES } from "../utils/validate.js";
 
 export async function createCard(req, res) {
   const listId = parseId(req.params.listId);
@@ -27,12 +27,15 @@ export async function createCard(req, res) {
 
 export async function updateCard(req, res) {
   const id = parseId(req.params.id);
-  const { title, description } = req.body ?? {};
+  const { title, description, dueDate, priority } = req.body ?? {};
 
   if (id === null) {
     return res.status(404).json({ error: "Card not found" });
   }
-  if (title === undefined && description === undefined) {
+
+  const changes = { title: title?.trim(), description, dueDate, priority };
+
+  if (Object.values(changes).every((value) => value === undefined)) {
     return res.status(400).json({ error: "Nothing to update" });
   }
   if (title !== undefined && !isValidTitle(title)) {
@@ -41,8 +44,14 @@ export async function updateCard(req, res) {
   if (description !== undefined && typeof description !== "string") {
     return res.status(400).json({ error: "Description must be text" });
   }
+  if (dueDate !== undefined && dueDate !== null && !isValidDate(dueDate)) {
+    return res.status(400).json({ error: "Due date must be YYYY-MM-DD, or null to clear it" });
+  }
+  if (priority !== undefined && !PRIORITIES.includes(priority)) {
+    return res.status(400).json({ error: `Priority must be one of: ${PRIORITIES.join(", ")}` });
+  }
 
-  const card = await cardsDb.updateCard(id, title?.trim(), description, req.userId);
+  const card = await cardsDb.updateCard(id, changes, req.userId);
   if (!card) {
     return res.status(404).json({ error: "Card not found" });
   }
