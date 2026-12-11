@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import Board from "../components/Board.jsx";
+import CardModal from "../components/CardModal.jsx";
 
 function withNewList(board, list) {
   return { ...board, lists: [...board.lists, { ...list, cards: [] }] };
@@ -28,14 +29,12 @@ function withNewCard(board, card) {
   };
 }
 
-function withRenamedCard(board, cardId, title) {
+function withUpdatedCard(board, updated) {
   return {
     ...board,
     lists: board.lists.map((list) => ({
       ...list,
-      cards: list.cards.map((card) =>
-        card.id === cardId ? { ...card, title } : card
-      ),
+      cards: list.cards.map((card) => (card.id === updated.id ? updated : card)),
     })),
   };
 }
@@ -53,6 +52,7 @@ function withoutCard(board, cardId) {
 function BoardPage({ id, onBack }) {
   const [board, setBoard] = useState(null);
   const [error, setError] = useState("");
+  const [selectedCardId, setSelectedCardId] = useState(null);
 
   useEffect(() => {
     async function load() {
@@ -73,6 +73,12 @@ function BoardPage({ id, onBack }) {
       setError(err.message);
     }
   }
+
+  const updateCard = (cardId, changes) =>
+    run(async () => {
+      const card = await api.updateCard(cardId, changes);
+      setBoard((current) => withUpdatedCard(current, card));
+    });
 
   const actions = {
     addList: (title) =>
@@ -100,11 +106,8 @@ function BoardPage({ id, onBack }) {
         setBoard((current) => withNewCard(current, card));
       }),
 
-    renameCard: (cardId, title) =>
-      run(async () => {
-        const card = await api.updateCard(cardId, { title });
-        setBoard((current) => withRenamedCard(current, cardId, card.title));
-      }),
+    updateCard,
+    openCard: setSelectedCardId,
 
     deleteCard: (cardId) =>
       run(async () => {
@@ -112,6 +115,10 @@ function BoardPage({ id, onBack }) {
         setBoard((current) => withoutCard(current, cardId));
       }),
   };
+
+  const selectedCard = board?.lists
+    .flatMap((list) => list.cards)
+    .find((card) => card.id === selectedCardId);
 
   return (
     <>
@@ -121,6 +128,14 @@ function BoardPage({ id, onBack }) {
       {error && <p className="error page">{error}</p>}
       {!board && !error && <p className="status page">Loading board...</p>}
       {board && <Board board={board} actions={actions} />}
+      {selectedCard && (
+        <CardModal
+          key={selectedCard.id}
+          card={selectedCard}
+          actions={actions}
+          onClose={() => setSelectedCardId(null)}
+        />
+      )}
     </>
   );
 }

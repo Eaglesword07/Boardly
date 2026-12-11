@@ -19,7 +19,10 @@ function EditableText({ value, onSave, className = "" }) {
 
   function handleKeyDown(event) {
     if (event.key === "Enter") save();
-    if (event.key === "Escape") setEditing(false);
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      setEditing(false)
+    };
   }
 
   if (editing) {

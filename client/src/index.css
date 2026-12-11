@@ -91,3 +91,28 @@ button { font: inherit; cursor: pointer; }
 .status, .empty { color: #5b6475; font-size: 14px; }
 .board-tile { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #e3e6ec; border-radius: 10px; padding: 16px; font-weight: 600; margin-bottom: 10px; }
 .board-tile:hover { border-color: #4f46e5; }
+
+.card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.card-open { border: 0; background: none; padding: 0; text-align: left; font: inherit; font-size: 14px; font-weight: 600; color: inherit; }
+.card-open:hover { text-decoration: underline; }
+.card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.priority { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #3a4358; text-transform: capitalize; }
+.priority i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+.pill { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #f1f2f6; color: #3a4358; }
+.pill.late { background: #fef3f2; color: #b42318; }
+.pill.today { background: #fef3c7; color: #92400e; }
+
+.overlay { position: fixed; inset: 0; background: rgba(15, 20, 35, 0.55); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 10; }
+.modal { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 60px rgba(10, 15, 30, 0.35); }
+.modal-header { display: flex; align-items: center; gap: 8px; }
+.modal-title { font-size: 20px; font-weight: 700; }
+.modal-row { display: flex; gap: 16px; }
+.modal-row .field { flex: 1; }
+.modal .field { margin-bottom: 0; }
+.modal select, .modal input[type="date"], .modal textarea { padding: 8px 10px; border: 1px solid #c9ced8; border-radius: 8px; font: inherit; width: 100%; }
+.modal textarea { resize: vertical; }
+.date-row { display: flex; gap: 8px; }
+.save-btn { align-self: flex-start; }
+.btn.danger { color: #b42318; align-self: flex-start; }
