@@ -9,4 +9,6 @@ router.use(requireAuth);
 router.patch("/:id", controller.updateCard);
 router.delete("/:id", controller.deleteCard);
 
+router.patch("/:id/move", controller.moveCard);
+
 export default router;

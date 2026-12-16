@@ -69,3 +69,24 @@ export async function deleteCard(req, res) {
   }
   res.status(204).send();
 }
+
+export async function moveCard(req, res) {
+  const id = parseId(req.params.id);
+  const { listId, index } = req.body ?? {};
+  const toListId = parseId(listId);
+
+  if (id === null) {
+    return res.status(404).json({ error: "Card not found" });
+  }
+  if (toListId === null || !Number.isInteger(index) || index < 0) {
+    return res
+      .status(400)
+      .json({ error: "listId and a whole-number index of 0 or more are required" });
+  }
+
+  const result = await cardsDb.moveCard(id, toListId, index, req.userId);
+  if (!result) {
+    return res.status(404).json({ error: "Card or list not found" });
+  }
+  res.json(result);
+}

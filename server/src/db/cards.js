@@ -76,3 +76,70 @@ export async function deleteCard(id, ownerId) {
   );
   return result.rowCount > 0;
 }
+
+async function renumber(client, listId, orderedIds) {
+  if (orderedIds.length === 0) return;
+  await client.query(
+    `UPDATE cards
+     SET list_id = $1, position = t.pos
+     FROM unnest($2::int[]) WITH ORDINALITY AS t(id, pos)
+     WHERE cards.id = t.id`,
+    [listId, orderedIds]
+  );
+}
+
+export async function moveCard(cardId, toListId, index, ownerId) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    const { rows: found } = await client.query(
+      `SELECT c.list_id AS "fromListId", l.board_id AS "boardId"
+       FROM cards c
+       JOIN lists l ON l.id = c.list_id
+       JOIN boards b ON b.id = l.board_id
+       WHERE c.id = $1 AND b.owner_id = $2
+       FOR UPDATE OF c`,
+      [cardId, ownerId]
+    );
+    if (found.length === 0) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+    const { fromListId, boardId } = found[0];
+
+    const { rows: target } = await client.query(
+      "SELECT id FROM lists WHERE id = $1 AND board_id = $2",
+      [toListId, boardId]
+    );
+    if (target.length === 0) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    const { rows: destCards } = await client.query(
+      "SELECT id FROM cards WHERE list_id = $1 AND id <> $2 ORDER BY position, id",
+      [toListId, cardId]
+    );
+    const destIds = destCards.map((row) => row.id);
+    const at = Math.min(index, destIds.length);
+    destIds.splice(at, 0, cardId);
+    await renumber(client, toListId, destIds);
+
+    if (fromListId !== toListId) {
+      const { rows: srcCards } = await client.query(
+        "SELECT id FROM cards WHERE list_id = $1 ORDER BY position, id",
+        [fromListId]
+      );
+      await renumber(client, fromListId, srcCards.map((row) => row.id));
+    }
+
+    await client.query("COMMIT");
+    return { id: cardId, listId: toListId, position: at + 1 };
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+}
