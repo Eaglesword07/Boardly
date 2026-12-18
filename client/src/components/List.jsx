@@ -1,3 +1,4 @@
+import { Droppable } from "@hello-pangea/dnd";
 import Card from "./Card.jsx";
 import EditableText from "./EditableText.jsx";
 import AddForm from "./AddForm.jsx";
@@ -21,11 +22,23 @@ function List({ list, actions }) {
         </button>
       </div>
 
-      {list.cards.length === 0 && <p className="empty">No cards yet</p>}
-
-      {list.cards.map((card) => (
-        <Card key={card.id} card={card} actions={actions} />
-      ))}
+      <Droppable droppableId={String(list.id)}>
+        {(provided, snapshot) => (
+          <div
+            ref={provided.innerRef}
+            {...provided.droppableProps}
+            className={`cards ${snapshot.isDraggingOver ? "over" : ""}`}
+          >
+            {list.cards.length === 0 && !snapshot.isDraggingOver && (
+              <p className="empty">No cards yet</p>
+            )}
+            {list.cards.map((card, index) => (
+              <Card key={card.id} card={card} index={index} actions={actions} />
+            ))}
+            {provided.placeholder}
+          </div>
+        )}
+      </Droppable>
 
       <AddForm
         placeholder="Add a card"

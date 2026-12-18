@@ -1,3 +1,4 @@
+import { Draggable } from "@hello-pangea/dnd";
 import { dueStatus, dueLabel } from "../utils/dates.js";
 
 const PRIORITY_COLOURS = {
@@ -7,33 +8,48 @@ const PRIORITY_COLOURS = {
   urgent: "#dc2626",
 };
 
-function Card({ card, actions }) {
+function Card({ card, index, actions }) {
   return (
-    <div className="card">
-      <div className="card-main">
-        <button className="card-open" onClick={() => actions.openCard(card.id)}>
-          {card.title}
-        </button>
-        <div className="card-meta">
-          <span className="priority">
-            <i style={{ background: PRIORITY_COLOURS[card.priority] }} />
-            {card.priority}
+    <Draggable draggableId={String(card.id)} index={index}>
+      {(provided, snapshot) => (
+        <div
+          ref={provided.innerRef}
+          {...provided.draggableProps}
+          className={`card ${snapshot.isDragging ? "dragging" : ""}`}
+        >
+          <span
+            className="grip"
+            {...provided.dragHandleProps}
+            aria-label={`Drag card ${card.title}`}
+          >
+            &#8942;&#8942;
           </span>
-          {card.dueDate && (
-            <span className={`pill ${dueStatus(card.dueDate)}`}>
-              {dueLabel(card.dueDate)}
-            </span>
-          )}
+          <div className="card-main">
+            <button className="card-open" onClick={() => actions.openCard(card.id)}>
+              {card.title}
+            </button>
+            <div className="card-meta">
+              <span className="priority">
+                <i style={{ background: PRIORITY_COLOURS[card.priority] }} />
+                {card.priority}
+              </span>
+              {card.dueDate && (
+                <span className={`pill ${dueStatus(card.dueDate)}`}>
+                  {dueLabel(card.dueDate)}
+                </span>
+              )}
+            </div>
+          </div>
+          <button
+            className="icon-btn"
+            aria-label={`Delete card ${card.title}`}
+            onClick={() => actions.deleteCard(card.id)}
+          >
+            &times;
+          </button>
         </div>
-      </div>
-      <button
-        className="icon-btn"
-        aria-label={`Delete card ${card.title}`}
-        onClick={() => actions.deleteCard(card.id)}
-      >
-        &times;
-      </button>
-    </div>
+      )}
+    </Draggable>
   );
 }
 

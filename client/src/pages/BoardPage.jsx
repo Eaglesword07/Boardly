@@ -49,6 +49,22 @@ function withoutCard(board, cardId) {
   };
 }
 
+function withMovedCard(board, cardId, toListId, toIndex) {
+  const card = board.lists.flatMap((list) => list.cards).find((c) => c.id === cardId);
+  if (!card) return board;
+
+  return {
+    ...board,
+    lists: board.lists.map((list) => {
+      const cards = list.cards.filter((c) => c.id !== cardId);
+      if (list.id === toListId) {
+        cards.splice(toIndex, 0, { ...card, listId: toListId });
+      }
+      return { ...list, cards: cards.map((c, i) => ({ ...c, position: i + 1 })) };
+    }),
+  };
+}
+
 function BoardPage({ id, onBack }) {
   const [board, setBoard] = useState(null);
   const [error, setError] = useState("");
@@ -80,6 +96,32 @@ function BoardPage({ id, onBack }) {
       setBoard((current) => withUpdatedCard(current, card));
     });
 
+    async function moveCard(result) {
+    const { draggableId, source, destination } = result;
+
+    if (!destination) return;
+    if (
+      destination.droppableId === source.droppableId &&
+      destination.index === source.index
+    ) {
+      return;
+    }
+
+    const cardId = Number(draggableId);
+    const toListId = Number(destination.droppableId);
+    const before = board;
+
+    setError("");
+    setBoard((current) => withMovedCard(current, cardId, toListId, destination.index));
+
+    try {
+      await api.moveCard(cardId, toListId, destination.index);
+    } catch (err) {
+      setBoard(before);
+      setError(err.message);
+    }
+  }
+
   const actions = {
     addList: (title) =>
       run(async () => {
@@ -107,6 +149,7 @@ function BoardPage({ id, onBack }) {
       }),
 
     updateCard,
+    moveCard,
     openCard: setSelectedCardId,
 
     deleteCard: (cardId) =>

@@ -53,4 +53,7 @@ export const api = {
   updateCard: (id, changes) =>
     request(`/api/cards/${id}`, { method: "PATCH", body: changes }),
   deleteCard: (id) => request(`/api/cards/${id}`, { method: "DELETE" }),
+
+  moveCard: (id, listId, index) =>
+    request(`/api/cards/${id}/move`, { method: "PATCH", body: { listId, index } }),
 };
