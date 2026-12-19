@@ -21,3 +21,11 @@ export async function getUserByEmail(email) {
   );
   return rows[0];
 }
+
+export async function findPublicByEmail(email) {
+  const { rows } = await pool.query(
+    "SELECT id, email, name FROM users WHERE email = $1",
+    [email]
+  );
+  return rows[0];
+}
