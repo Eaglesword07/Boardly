@@ -40,3 +40,13 @@ ALTER TABLE cards ADD COLUMN IF NOT EXISTS due_date DATE;
 
 ALTER TABLE cards ADD COLUMN IF NOT EXISTS priority TEXT NOT NULL DEFAULT 'medium'
   CHECK (priority IN ('low', 'medium', 'high', 'urgent'));
+
+CREATE TABLE IF NOT EXISTS board_members (
+  board_id INTEGER NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('editor', 'viewer')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (board_id, user_id)
+);
+
+CREATE INDEX IF NOT EXISTS board_members_user_id_idx ON board_members (user_id);
