@@ -10,17 +10,6 @@ export async function getListsByBoard(boardId) {
   return rows;
 }
 
-export async function getListById(id, ownerId) {
-  const { rows } = await pool.query(
-    `SELECT l.id, l.board_id AS "boardId", l.title, l.position
-     FROM lists l
-     JOIN boards b ON b.id = l.board_id
-     WHERE l.id = $1 AND b.owner_id = $2`,
-    [id, ownerId]
-  );
-  return rows[0];
-}
-
 export async function createList(boardId, title) {
   const { rows } = await pool.query(
     `INSERT INTO lists (board_id, title, position)
@@ -35,23 +24,15 @@ export async function createList(boardId, title) {
   return rows[0];
 }
 
-export async function updateList(id, title, ownerId) {
+export async function updateList(id, title) {
   const { rows } = await pool.query(
-    `UPDATE lists SET title = $1
-     WHERE id = $2
-       AND board_id IN (SELECT id FROM boards WHERE owner_id = $3)
-     RETURNING ${LIST_COLUMNS}`,
-    [title, id, ownerId]
+    `UPDATE lists SET title = $1 WHERE id = $2 RETURNING ${LIST_COLUMNS}`,
+    [title, id]
   );
   return rows[0];
 }
 
-export async function deleteList(id, ownerId) {
-  const result = await pool.query(
-    `DELETE FROM lists
-     WHERE id = $1
-       AND board_id IN (SELECT id FROM boards WHERE owner_id = $2)`,
-    [id, ownerId]
-  );
+export async function deleteList(id) {
+  const result = await pool.query("DELETE FROM lists WHERE id = $1", [id]);
   return result.rowCount > 0;
 }
