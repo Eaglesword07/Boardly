@@ -1,6 +1,7 @@
 import * as cardsDb from "../db/cards.js";
-import * as listsDb from "../db/lists.js";
+import * as access from "../db/access.js";
 import { isValidTitle, isValidDate, parseId, PRIORITIES } from "../utils/validate.js";
+import { requireRole } from "../utils/permissions.js";
 
 export async function createCard(req, res) {
   const listId = parseId(req.params.listId);
@@ -15,11 +16,7 @@ export async function createCard(req, res) {
   if (typeof description !== "string") {
     return res.status(400).json({ error: "Description must be text" });
   }
-
-  const list = await listsDb.getListById(listId, req.userId);
-  if (!list) {
-    return res.status(404).json({ error: "List not found" });
-  }
+  requireRole(await access.getListRole(listId, req.userId), "write", "List not found");
 
   const card = await cardsDb.createCard(listId, title.trim(), description);
   res.status(201).json(card);
@@ -50,11 +47,9 @@ export async function updateCard(req, res) {
   if (priority !== undefined && !PRIORITIES.includes(priority)) {
     return res.status(400).json({ error: `Priority must be one of: ${PRIORITIES.join(", ")}` });
   }
+  requireRole(await access.getCardRole(id, req.userId), "write", "Card not found");
 
-  const card = await cardsDb.updateCard(id, changes, req.userId);
-  if (!card) {
-    return res.status(404).json({ error: "Card not found" });
-  }
+  const card = await cardsDb.updateCard(id, changes);
   res.json(card);
 }
 
@@ -63,10 +58,9 @@ export async function deleteCard(req, res) {
   if (id === null) {
     return res.status(404).json({ error: "Card not found" });
   }
-  const deleted = await cardsDb.deleteCard(id, req.userId);
-  if (!deleted) {
-    return res.status(404).json({ error: "Card not found" });
-  }
+  requireRole(await access.getCardRole(id, req.userId), "write", "Card not found");
+
+  await cardsDb.deleteCard(id);
   res.status(204).send();
 }
 
@@ -83,8 +77,9 @@ export async function moveCard(req, res) {
       .status(400)
       .json({ error: "listId and a whole-number index of 0 or more are required" });
   }
+  requireRole(await access.getCardRole(id, req.userId), "write", "Card not found");
 
-  const result = await cardsDb.moveCard(id, toListId, index, req.userId);
+  const result = await cardsDb.moveCard(id, toListId, index);
   if (!result) {
     return res.status(404).json({ error: "Card or list not found" });
   }
