@@ -1,9 +1,10 @@
 import * as db from "../db/boards.js";
 import * as listsDb from "../db/lists.js";
 import * as cardsDb from "../db/cards.js";
+import * as access from "../db/access.js";
 import { isValidTitle, parseId } from "../utils/validate.js";
+import { requireRole } from "../utils/permissions.js";
 
-// Controller functions for handling board-related requests
 export async function listBoards(req, res) {
   const boards = await db.getAllBoards(req.userId);
   res.json(boards);
@@ -12,21 +13,24 @@ export async function listBoards(req, res) {
 export async function getBoard(req, res) {
   const id = parseId(req.params.id);
   if (id === null) {
-    return res.status(404).json({ error: "Board id not found" });
-  }
-  const board = await db.getBoardById(id, req.userId);
-  if (!board) {
     return res.status(404).json({ error: "Board not found" });
   }
-  const lists = await listsDb.getListsByBoard(id);
-  const cards = await cardsDb.getCardsByBoard(id);
+
+  const role = await access.getBoardRole(id, req.userId);
+  requireRole(role, "read", "Board not found");
+
+  const board = await db.getBoardById(id);
+  const [lists, cards] = await Promise.all([
+    listsDb.getListsByBoard(id),
+    cardsDb.getCardsByBoard(id),
+  ]);
 
   const listsWithCards = lists.map((list) => ({
     ...list,
     cards: cards.filter((card) => card.listId === list.id),
   }));
 
-  res.json({ ...board, lists: listsWithCards });
+  res.json({ ...board, role, lists: listsWithCards });
 }
 
 export async function createBoard(req, res) {
@@ -47,10 +51,9 @@ export async function updateBoard(req, res) {
   if (!isValidTitle(title)) {
     return res.status(400).json({ error: "A title is required" });
   }
-  const board = await db.updateBoard(id, title.trim(), req.userId);
-  if (!board) {
-    return res.status(404).json({ error: "Board not found" });
-  }
+  requireRole(await access.getBoardRole(id, req.userId), "owner", "Board not found");
+
+  const board = await db.updateBoard(id, title.trim());
   res.json(board);
 }
 
@@ -59,9 +62,8 @@ export async function deleteBoard(req, res) {
   if (id === null) {
     return res.status(404).json({ error: "Board not found" });
   }
-  const deleted = await db.deleteBoard(id, req.userId);
-  if (!deleted) {
-    return res.status(404).json({ error: "Board not found" });
-  }
+  requireRole(await access.getBoardRole(id, req.userId), "owner", "Board not found");
+
+  await db.deleteBoard(id);
   res.status(204).send();
 }
