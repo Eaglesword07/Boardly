@@ -3,7 +3,7 @@ import EditableText from "./EditableText.jsx";
 
 const PRIORITIES = ["low", "medium", "high", "urgent"];
 
-function CardModal({ card, actions, onClose }) {
+function CardModal({ card, actions, canEdit, onClose }) {
   const [description, setDescription] = useState(card.description);
 
   useEffect(() => {
@@ -27,6 +27,7 @@ function CardModal({ card, actions, onClose }) {
           <EditableText
             className="modal-title"
             value={card.title}
+            readOnly={!canEdit}
             onSave={(title) => actions.updateCard(card.id, { title })}
           />
           <button className="icon-btn" aria-label="Close" onClick={onClose}>
@@ -40,6 +41,7 @@ function CardModal({ card, actions, onClose }) {
             <select
               id="priority"
               value={card.priority}
+              disabled={!canEdit}
               onChange={(e) => actions.updateCard(card.id, { priority: e.target.value })}
             >
               {PRIORITIES.map((p) => (
@@ -57,11 +59,12 @@ function CardModal({ card, actions, onClose }) {
                 id="due"
                 type="date"
                 value={card.dueDate ?? ""}
+                disabled={!canEdit}
                 onChange={(e) =>
                   actions.updateCard(card.id, { dueDate: e.target.value || null })
                 }
               />
-              {card.dueDate && (
+              {canEdit && card.dueDate && (
                 <button
                   className="btn"
                   onClick={() => actions.updateCard(card.id, { dueDate: null })}
@@ -79,21 +82,26 @@ function CardModal({ card, actions, onClose }) {
             id="description"
             rows={5}
             value={description}
+            readOnly={!canEdit}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Add more detail..."
           />
-          <button
-            className="btn primary save-btn"
-            disabled={description === card.description}
-            onClick={() => actions.updateCard(card.id, { description })}
-          >
-            Save description
-          </button>
+          {canEdit && (
+            <button
+              className="btn primary save-btn"
+              disabled={description === card.description}
+              onClick={() => actions.updateCard(card.id, { description })}
+            >
+              Save description
+            </button>
+          )}
         </div>
 
-        <button className="btn danger" onClick={() => actions.deleteCard(card.id)}>
-          Delete card
-        </button>
+          {canEdit && (
+            <button className="btn danger" onClick={() => actions.deleteCard(card.id)}>
+              Delete card
+            </button>
+          )}
       </div>
     </div>
   );

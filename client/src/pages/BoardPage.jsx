@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import Board from "../components/Board.jsx";
 import CardModal from "../components/CardModal.jsx";
+import ShareDialog from "../components/ShareDialog.jsx";
 
 function withNewList(board, list) {
   return { ...board, lists: [...board.lists, { ...list, cards: [] }] };
@@ -69,6 +70,9 @@ function BoardPage({ id, onBack }) {
   const [board, setBoard] = useState(null);
   const [error, setError] = useState("");
   const [selectedCardId, setSelectedCardId] = useState(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  
+  const canEdit = Boolean(board) && board.role !== "viewer";
 
   useEffect(() => {
     async function load() {
@@ -163,20 +167,36 @@ function BoardPage({ id, onBack }) {
     .flatMap((list) => list.cards)
     .find((card) => card.id === selectedCardId);
 
-  return (
+    return (
     <>
-      <button className="btn back" onClick={onBack}>
-        &larr; All boards
-      </button>
+      <div className="board-bar">
+        <button className="btn" onClick={onBack}>
+          &larr; All boards
+        </button>
+        {board && (
+          <button className="btn" onClick={() => setShareOpen(true)}>
+            {board.role === "owner" ? "Share" : "Members"}
+          </button>
+        )}
+      </div>
       {error && <p className="error page">{error}</p>}
       {!board && !error && <p className="status page">Loading board...</p>}
-      {board && <Board board={board} actions={actions} />}
+      {board && <Board board={board} actions={actions} canEdit={canEdit} />}
       {selectedCard && (
         <CardModal
           key={selectedCard.id}
           card={selectedCard}
           actions={actions}
+          canEdit={canEdit}
           onClose={() => setSelectedCardId(null)}
+        />
+      )}
+      {shareOpen && board && (
+        <ShareDialog
+          boardId={id}
+          role={board.role}
+          onClose={() => setShareOpen(false)}
+          onLeft={onBack}
         />
       )}
     </>

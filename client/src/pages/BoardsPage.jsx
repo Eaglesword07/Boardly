@@ -32,6 +32,9 @@ function BoardsPage({ onOpen, onLogout }) {
     }
   }
 
+  const owned = boards.filter((board) => board.role === "owner");
+  const shared = boards.filter((board) => board.role !== "owner");
+
   return (
     <>
       <header className="top-bar">
@@ -56,11 +59,23 @@ function BoardsPage({ onOpen, onLogout }) {
           <p className="empty">No boards yet. Create your first one above.</p>
         )}
 
-        {boards.map((board) => (
+                {owned.map((board) => (
           <button key={board.id} className="board-tile" onClick={() => onOpen(board.id)}>
             {board.title}
           </button>
         ))}
+
+        {shared.length > 0 && (
+          <>
+            <h2 className="section-title">Shared with you</h2>
+            {shared.map((board) => (
+              <button key={board.id} className="board-tile" onClick={() => onOpen(board.id)}>
+                {board.title}
+                <span className="role-pill">{board.role}</span>
+              </button>
+            ))}
+          </>
+        )}
       </main>
     </>
   );

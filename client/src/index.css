@@ -77,7 +77,6 @@ button { font: inherit; cursor: pointer; }
 .btn { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #d5d9e2; background: #fff; font-weight: 600; color: #172033; }
 .btn.primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.back { margin: 16px 24px 0; }
 .auth { max-width: 380px; margin: 80px auto; background: #fff; border: 1px solid #e3e6ec; border-radius: 14px; padding: 28px; }
 .auth h1 { margin: 0 0 20px; font-size: 22px; }
 .auth .btn { width: 100%; }
@@ -124,3 +123,20 @@ button { font: inherit; cursor: pointer; }
 .grip:focus-visible { outline: 2px solid #4f46e5; border-radius: 4px; }
 
 .card.dragging { box-shadow: 0 10px 28px rgba(20, 25, 40, 0.28); }
+
+.board-bar { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px 0; }
+.board-page h1 .role-pill { margin-left: 12px; vertical-align: middle; }
+
+.role-pill { display: inline-block; font-size: 12px; font-weight: 600; text-transform: capitalize; padding: 2px 8px; border-radius: 999px; background: #eef0ff; color: #3730a3; }
+.board-tile .role-pill { margin-left: 10px; }
+.section-title { font-size: 14px; color: #5b6475; margin: 24px 0 10px; }
+
+.grip.off { visibility: hidden; }
+.editable.static { cursor: default; }
+.editable.static:hover { background: none; }
+
+.modal-heading { margin: 0; font-size: 18px; flex: 1; }
+.member-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.member-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e3e6ec; }
+.member-info { flex: 1; display: flex; flex-direction: column; font-size: 14px; }
+.inline-form select { height: 40px; padding: 0 8px; border: 1px solid #c9ced8; border-radius: 8px; font: inherit; }
