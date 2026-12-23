@@ -56,4 +56,10 @@ export const api = {
 
   moveCard: (id, listId, index) =>
     request(`/api/cards/${id}/move`, { method: "PATCH", body: { listId, index } }),
+
+  getMembers: (boardId) => request(`/api/boards/${boardId}/members`),
+  addMember: (boardId, email, role) =>
+    request(`/api/boards/${boardId}/members`, { method: "POST", body: { email, role } }),
+  removeMember: (boardId, userId) =>
+    request(`/api/boards/${boardId}/members/${userId}`, { method: "DELETE" }),
 };

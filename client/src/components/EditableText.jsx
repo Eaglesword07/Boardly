@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function EditableText({ value, onSave, className = "" }) {
+function EditableText({ value, onSave, className = "", readOnly = false }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
 
@@ -23,6 +23,10 @@ function EditableText({ value, onSave, className = "" }) {
       event.stopPropagation();
       setEditing(false)
     };
+  }
+
+  if (readOnly) {
+    return <span className={`editable static ${className}`}>{value}</span>
   }
 
   if (editing) {

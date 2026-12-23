@@ -8,9 +8,9 @@ const PRIORITY_COLOURS = {
   urgent: "#dc2626",
 };
 
-function Card({ card, index, actions }) {
+function Card({ card, index, actions, canEdit }) {
   return (
-    <Draggable draggableId={String(card.id)} index={index}>
+    <Draggable draggableId={String(card.id)} index={index} isDragDisabled={!canEdit}>
       {(provided, snapshot) => (
         <div
           ref={provided.innerRef}
@@ -18,7 +18,7 @@ function Card({ card, index, actions }) {
           className={`card ${snapshot.isDragging ? "dragging" : ""}`}
         >
           <span
-            className="grip"
+            className={`grip ${canEdit ? "" : "off"}`}
             {...provided.dragHandleProps}
             aria-label={`Drag card ${card.title}`}
           >
@@ -40,13 +40,15 @@ function Card({ card, index, actions }) {
               )}
             </div>
           </div>
-          <button
-            className="icon-btn"
-            aria-label={`Delete card ${card.title}`}
-            onClick={() => actions.deleteCard(card.id)}
-          >
-            &times;
-          </button>
+          {canEdit && (
+            <button
+              className="icon-btn"
+              aria-label={`Delete card ${card.title}`}
+              onClick={() => actions.deleteCard(card.id)}
+            >
+              &times;
+            </button>
+          )}
         </div>
       )}
     </Draggable>
